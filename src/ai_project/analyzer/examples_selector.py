@@ -8,10 +8,10 @@ from ai_project.utils import is_text_file
 
 
 PRIORITY_SUFFIXES = [
-    ("Entity", "Representative entity or model"),
-    ("Service", "Representative service layer implementation"),
-    ("Controller", "Representative API layer implementation"),
-    ("Repository", "Representative data access implementation"),
+    ("Entity", "代表性的实体或模型实现"),
+    ("Service", "代表性的服务层实现"),
+    ("Controller", "代表性的接口层实现"),
+    ("Repository", "代表性的数据访问实现"),
 ]
 
 PREFERRED_ROOTS = ("src", "app", "server", "backend")
@@ -36,7 +36,7 @@ def select_examples(root: Path, limit: int = DEFAULT_EXAMPLE_COUNT) -> list[Exam
             if len(selected) >= limit:
                 break
             if path.is_file() and _is_candidate_source(root, path) and path not in seen:
-                selected.append(ExampleFile(path, _destination_name(root, path), "Representative project source file"))
+                selected.append(ExampleFile(path, _destination_name(root, path), "代表性的项目源码文件"))
                 seen.add(path)
 
     return selected[:limit]

@@ -20,7 +20,7 @@ def detect_stack(root: Path) -> StackInfo:
         return _detect_go(root)
     if (root / "pom.xml").exists():
         return _detect_java(root)
-    return StackInfo(evidence=["No known stack marker found"])
+    return StackInfo(evidence=["未找到已知的技术栈标记"])
 
 
 def _detect_dotnet(root: Path) -> StackInfo:
@@ -30,7 +30,7 @@ def _detect_dotnet(root: Path) -> StackInfo:
     content = read_text_safe(project_file) if project_file else ""
     framework_match = re.search(r"<TargetFramework>([^<]+)</TargetFramework>", content)
     framework = framework_match.group(1) if framework_match else ".NET"
-    orm = "SqlSugar" if "SqlSugar" in content or _contains(root, "SqlSugar") else "Entity Framework Core" if _contains(root, "EntityFrameworkCore") else "ADO.NET / Unknown"
+    orm = "SqlSugar" if "SqlSugar" in content or _contains(root, "SqlSugar") else "Entity Framework Core" if _contains(root, "EntityFrameworkCore") else "ADO.NET / 未知"
     database = _first_match(root, ["MySql", "MySQL", "Npgsql", "PostgreSQL", "SqlServer", "Microsoft.Data.SqlClient", "SQLite"], default="Unknown")
     cache = "Redis" if _contains(root, "Redis") else "Unknown"
     return StackInfo(
@@ -86,7 +86,7 @@ def _detect_python(root: Path) -> StackInfo:
         if "django" in lowered
         else "Flask"
         if "flask" in lowered
-        else "Python CLI"
+        else "Python 命令行"
         if _has_python_entrypoint(root)
         else "Python"
     )

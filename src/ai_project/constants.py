@@ -4,14 +4,15 @@ from pathlib import Path
 """项目脚手架与分析流程使用的共享常量。"""
 
 
-AI_DIR = ".ai"
-AGENTS_DIR = "agents"
-MEMORY_DIR = "memory"
-SKILLS_DIR = "skills"
-PROMPTS_DIR = "prompts"
-DOCS_DIR = "docs"
-FEATURES_DIR = Path(PROMPTS_DIR) / "features"
-EXAMPLES_DIR = Path(AI_DIR) / "examples"
+AI_DIR = Path(".ai")
+AGENTS_DIR = AI_DIR / "agents"
+MEMORY_DIR = AI_DIR / "memory"
+SKILLS_DIR = AI_DIR / "skills"
+PROMPTS_DIR = AI_DIR / "prompts"
+AI_DOCS_DIR = AI_DIR / "docs"
+PROJECT_DOCS_DIR = Path("docs")
+FEATURES_DIR = PROMPTS_DIR / "features"
+EXAMPLES_DIR = AI_DIR / "examples"
 
 TEXT_EXTENSIONS = {
     ".cs",

@@ -44,7 +44,7 @@ def extract_api_info(root: Path) -> ApiInfo:
 
     unique = sorted(dict.fromkeys(endpoints))
     if not unique:
-        evidence.append("No HTTP endpoint patterns detected from supported frameworks.")
+        evidence.append("未从当前支持的框架模式中识别到 HTTP 接口。")
     return ApiInfo(endpoints=unique, evidence=evidence)
 
 

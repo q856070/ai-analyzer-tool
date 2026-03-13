@@ -12,39 +12,53 @@ class CliTests(unittest.TestCase):
     def test_init_feature_prompt(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
+            (root / "docs").mkdir()
+            (root / "docs" / "kanban-requirements.md").write_text("# Kanban Requirements\n\nBoard filters and metrics.\n", encoding="utf-8")
+            (root / ".ai").mkdir()
+            (root / ".ai" / "api_spec.md").write_text("# API Spec\n\n## Endpoint Hints\n\n- POST /api/Kanban/GetProductionBoard\n", encoding="utf-8")
+            (root / ".ai" / "architecture.md").write_text(
+                "# Architecture\n\n## Detected Module Paths\n\n- src\\Kanban\\Dashboard\n- src\\Shared\\Filters\n",
+                encoding="utf-8",
+            )
 
             self.assertEqual(main(["--path", str(root), "init"]), 0)
             self.assertTrue((root / ".ai" / "project.md").exists())
             self.assertTrue((root / "ai-project.config").exists())
-            self.assertTrue((root / "docs" / "CHANGELOG.md").exists())
+            self.assertTrue((root / ".ai" / "docs" / "CHANGELOG.md").exists())
             config_text = (root / "ai-project.config").read_text(encoding="utf-8")
-            agents_text = (root / "agents" / "AGENTS.md").read_text(encoding="utf-8")
+            agents_text = (root / ".ai" / "agents" / "AGENTS.md").read_text(encoding="utf-8")
             project_text = (root / ".ai" / "project.md").read_text(encoding="utf-8")
             self.assertIn("default_interaction_language = zh-CN", config_text)
-            self.assertIn("documentation_format = bilingual", config_text)
-            self.assertIn("documentation_languages = zh-CN,en-US", config_text)
-            self.assertIn("documentation_language_order = zh-first", config_text)
+            self.assertIn("documentation_format = chinese", config_text)
+            self.assertIn("documentation_languages = zh-CN", config_text)
+            self.assertIn("agents_dir = .ai/agents", config_text)
+            self.assertIn("memory_dir = .ai/memory", config_text)
+            self.assertIn("skills_dir = .ai/skills", config_text)
+            self.assertIn("prompts_dir = .ai/prompts", config_text)
             self.assertIn("默认使用中文进行交流", agents_text)
-            self.assertIn("Use Chinese by default for interaction", agents_text)
-            self.assertLess(agents_text.index("默认使用中文进行交流"), agents_text.index("Use Chinese by default for interaction"))
+            self.assertNotIn("Use Chinese by default for interaction", agents_text)
             self.assertIn("# 项目概览", project_text)
-            self.assertIn("# Project Overview", project_text)
-            self.assertLess(project_text.index("# 项目概览"), project_text.index("# Project Overview"))
+            self.assertNotIn("# Project Overview", project_text)
 
-            self.assertEqual(main(["--path", str(root), "feature", "user-login"]), 0)
-            self.assertTrue((root / "prompts" / "features" / "user-login.md").exists())
-            feature_text = (root / "prompts" / "features" / "user-login.md").read_text(encoding="utf-8")
-            self.assertIn("# 功能: user-login", feature_text)
-            self.assertIn("# Feature: user-login", feature_text)
-            self.assertLess(feature_text.index("# 功能: user-login"), feature_text.index("# Feature: user-login"))
+            self.assertEqual(main(["--path", str(root), "feature", "kanban"]), 0)
+            self.assertTrue((root / ".ai" / "prompts" / "features" / "kanban.md").exists())
+            feature_text = (root / ".ai" / "prompts" / "features" / "kanban.md").read_text(encoding="utf-8")
+            self.assertIn("# 功能: kanban", feature_text)
+            self.assertNotIn("# Feature: kanban", feature_text)
+            self.assertIn("docs\\kanban-requirements.md", feature_text)
+            self.assertIn("POST /api/Kanban/GetProductionBoard", feature_text)
 
-            self.assertEqual(main(["--path", str(root), "prompt", "--feature", "user-login"]), 0)
-            bundle = root / "ai-project.prompt.md"
+            self.assertEqual(main(["--path", str(root), "prompt", "--feature", "kanban"]), 0)
+            bundle = root / ".ai" / "ai-project.prompt.md"
             self.assertTrue(bundle.exists())
             bundle_text = bundle.read_text(encoding="utf-8")
-            self.assertIn("user-login", bundle_text)
+            self.assertIn("kanban", bundle_text)
             self.assertIn("默认使用中文进行交流", bundle_text)
-            self.assertIn("# 功能: user-login", bundle_text)
+            self.assertIn("# 功能: kanban", bundle_text)
+            self.assertIn("## docs\\kanban-requirements.md", bundle_text)
+            changelog_text = (root / ".ai" / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
+            self.assertIn("命令: `feature`", changelog_text)
+            self.assertIn("命令: `prompt`", changelog_text)
 
     def test_analyze_dotnet_project(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -77,24 +91,22 @@ class CliTests(unittest.TestCase):
             architecture_md = (root / ".ai" / "architecture.md").read_text(encoding="utf-8")
             self.assertIn("SqlSugar", project_md)
             self.assertIn("# 项目概览", project_md)
-            self.assertIn("# Project Overview", project_md)
-            self.assertLess(project_md.index("# 项目概览"), project_md.index("# Project Overview"))
+            self.assertNotIn("# Project Overview", project_md)
             self.assertTrue((root / "ai-project.config").exists())
-            self.assertIn("Command: `analyze`", (root / "docs" / "CHANGELOG.md").read_text(encoding="utf-8"))
+            self.assertIn("命令: `analyze`", (root / ".ai" / "docs" / "CHANGELOG.md").read_text(encoding="utf-8"))
             self.assertIn("# 架构", architecture_md)
-            self.assertIn("# Architecture", architecture_md)
-            self.assertIn("Layered Architecture", architecture_md)
+            self.assertNotIn("# Architecture", architecture_md)
+            self.assertIn("分层架构", architecture_md)
             self.assertIn("users", (root / ".ai" / "database.md").read_text(encoding="utf-8"))
             self.assertIn("GET /users/by-phone", (root / ".ai" / "api_spec.md").read_text(encoding="utf-8"))
-            agents_md = (root / "agents" / "AGENTS.md").read_text(encoding="utf-8")
+            agents_md = (root / ".ai" / "agents" / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("语言: C#", agents_md)
-            self.assertIn("Language: C#", agents_md)
             self.assertIn("默认使用中文进行交流", agents_md)
-            self.assertIn("SqlSugar", (root / "skills" / "migration.md").read_text(encoding="utf-8"))
-            self.assertIn("controllers, services, repositories", (root / "skills" / "debug.md").read_text(encoding="utf-8"))
+            self.assertIn("SqlSugar", (root / ".ai" / "skills" / "migration.md").read_text(encoding="utf-8"))
+            self.assertIn("控制器、服务、仓储", (root / ".ai" / "skills" / "debug.md").read_text(encoding="utf-8"))
             examples_index = (root / ".ai" / "examples" / "README.md").read_text(encoding="utf-8")
             self.assertIn("Controllers__UserController.cs", examples_index)
-            self.assertIn("Representative API layer implementation", examples_index)
+            self.assertIn("代表性的接口层实现", examples_index)
 
     def test_detects_multi_project_layered_architecture(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -110,11 +122,11 @@ class CliTests(unittest.TestCase):
 
             self.assertEqual(main(["--path", str(root), "analyze"]), 0)
             architecture = (root / ".ai" / "architecture.md").read_text(encoding="utf-8")
-            self.assertIn("Multi-project Layered Architecture", architecture)
-            self.assertIn("Demo.Repository: Persistence, services, and data access", architecture)
-            self.assertIn("Demo.Model: Entities, enums, DTO contracts, and schema-facing types", architecture)
-            self.assertIn("Services", architecture)
-            self.assertIn("Entities", architecture)
+            self.assertIn("多项目分层架构", architecture)
+            self.assertIn("Demo.Repository: 负责持久化、服务和数据访问", architecture)
+            self.assertIn("Demo.Model: 负责实体、枚举、DTO 契约及贴近 Schema 的类型", architecture)
+            self.assertIn("服务", architecture)
+            self.assertIn("实体", architecture)
 
     def test_extracts_dotnet_routes_from_inline_attributes(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -159,19 +171,19 @@ class CliTests(unittest.TestCase):
 
             self.assertEqual(main(["--path", str(root), "analyze"]), 0)
             project_md = (root / ".ai" / "project.md").read_text(encoding="utf-8")
-            self.assertIn("Framework: Python CLI", project_md)
-            self.assertIn("Test Command: `python -m unittest discover -s tests`", project_md)
-            self.assertIn("Run Command: `python -m demo`", project_md)
-            self.assertIn("module entrypoints", (root / "skills" / "debug.md").read_text(encoding="utf-8"))
+            self.assertIn("框架: Python 命令行", project_md)
+            self.assertIn("测试命令: `python -m unittest discover -s tests`", project_md)
+            self.assertIn("运行命令: `python -m demo`", project_md)
+            self.assertIn("模块入口", (root / ".ai" / "skills" / "debug.md").read_text(encoding="utf-8"))
 
     def test_learn_updates_lessons_and_history_without_git(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
 
             self.assertEqual(main(["--path", str(root), "learn"]), 0)
-            self.assertIn("Git diff could not be collected", (root / "memory" / "lessons.md").read_text(encoding="utf-8"))
-            self.assertTrue((root / "memory" / "architecture_history.md").exists())
-            self.assertIn("Command: `learn`", (root / "docs" / "CHANGELOG.md").read_text(encoding="utf-8"))
+            self.assertIn("无法采集 Git 变更", (root / ".ai" / "memory" / "lessons.md").read_text(encoding="utf-8"))
+            self.assertTrue((root / ".ai" / "memory" / "architecture_history.md").exists())
+            self.assertIn("命令: `learn`", (root / ".ai" / "docs" / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_learn_captures_untracked_files_in_git_repo(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -185,8 +197,8 @@ class CliTests(unittest.TestCase):
             (root / "src" / "new_module.py").write_text("print('x')\n", encoding="utf-8")
 
             self.assertEqual(main(["--path", str(root), "learn"]), 0)
-            lessons = (root / "memory" / "lessons.md").read_text(encoding="utf-8")
-            history = (root / "memory" / "architecture_history.md").read_text(encoding="utf-8")
+            lessons = (root / ".ai" / "memory" / "lessons.md").read_text(encoding="utf-8")
+            history = (root / ".ai" / "memory" / "architecture_history.md").read_text(encoding="utf-8")
             self.assertIn("new_module.py", lessons)
             self.assertIn("new_module.py", history)
 
@@ -206,15 +218,15 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["--path", str(root), "learn"]), 0)
 
             project_md = (root / ".ai" / "project.md").read_text(encoding="utf-8")
-            agents_md = (root / "agents" / "AGENTS.md").read_text(encoding="utf-8")
-            history = (root / "memory" / "architecture_history.md").read_text(encoding="utf-8")
-            changelog = (root / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
+            agents_md = (root / ".ai" / "agents" / "AGENTS.md").read_text(encoding="utf-8")
+            history = (root / ".ai" / "memory" / "architecture_history.md").read_text(encoding="utf-8")
+            changelog = (root / ".ai" / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
 
-            self.assertIn("Framework: Python CLI", project_md)
-            self.assertIn("Run Command: `python -m demo`", project_md)
-            self.assertIn("Language: Python", agents_md)
+            self.assertIn("框架: Python 命令行", project_md)
+            self.assertIn("运行命令: `python -m demo`", project_md)
+            self.assertIn("语言: Python", agents_md)
             self.assertNotIn(".ai/project.md", history)
-            self.assertIn("Refreshed outputs", changelog)
+            self.assertIn("刷新输出数量", changelog)
 
     def test_analyze_fastapi_project_generates_api_spec(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -246,8 +258,8 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["--path", str(root), "analyze"]), 0)
             index = (root / ".ai" / "examples" / "README.md").read_text(encoding="utf-8")
             self.assertIn("src__main.py", index)
-            self.assertIn("source:", index)
-            self.assertIn("rationale:", index)
+            self.assertIn("来源:", index)
+            self.assertIn("说明:", index)
 
 
 if __name__ == "__main__":

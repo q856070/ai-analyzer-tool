@@ -37,16 +37,16 @@ def extract_database_info(root: Path) -> DatabaseInfo:
             tables.append(table)
             # 属性名可以帮助快速理解实体映射的大致字段结构。
             props = PROPERTY_RE.findall(text)[:5]
-            descriptor = ", ".join(props) if props else "table mapping found"
+            descriptor = ", ".join(props) if props else "已识别到表映射"
             summary.append(f"{table}: {descriptor}")
             if len(evidence) < 8:
                 evidence.append(f"{path.relative_to(root)} -> SugarTable({table})")
 
     unique_tables = sorted(dict.fromkeys(tables))
     if unique_tables and not summary:
-        summary = [f"Discovered {len(unique_tables)} table hints from SQL or ORM mappings."]
+        summary = [f"从 SQL 或 ORM 映射中识别到 {len(unique_tables)} 个表线索。"]
     if not unique_tables:
-        summary = ["No explicit schema definition detected; inspect migrations, ORM models, or schema export files."]
+        summary = ["未检测到显式 Schema 定义，请继续检查迁移文件、ORM 实体或 Schema 导出文件。"]
 
     return DatabaseInfo(summary=summary, tables=unique_tables, evidence=evidence)
 

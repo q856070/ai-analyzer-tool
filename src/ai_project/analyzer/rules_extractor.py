@@ -34,17 +34,17 @@ def extract_rules(root: Path) -> RulesInfo:
         if len(evidence) < 6 and any(stem.endswith(suffix) for suffix in SUFFIXES):
             evidence.append(str(path.relative_to(root)))
 
-    naming_rules = [f"{suffix} suffix appears in {count} files" for suffix, count in name_counter.most_common() if count > 0]
+    naming_rules = [f"后缀 `{suffix}` 出现在 {count} 个文件中" for suffix, count in name_counter.most_common() if count > 0]
     coding_rules = []
     if async_hits:
-        coding_rules.append("Asynchronous patterns are used in the codebase; prefer async APIs when extending behavior.")
+        coding_rules.append("代码库中存在异步模式，扩展功能时优先复用 async 风格。")
     if result_hits:
-        coding_rules.append("Wrapped return types appear in the codebase; preserve existing response envelope conventions.")
+        coding_rules.append("代码库中存在统一返回包装类型，新增接口时保持现有响应封装约定。")
     if not coding_rules:
-        coding_rules.append("No strong code-level rules were inferred automatically; use examples and architecture as the primary source of truth.")
+        coding_rules.append("暂未自动推断出强约束的代码规则，优先以示例代码和架构文档为准。")
 
     return RulesInfo(
-        naming_rules=naming_rules or ["No strong naming convention inferred yet."],
+        naming_rules=naming_rules or ["暂未推断出稳定的命名约定。"],
         coding_rules=coding_rules,
         evidence=evidence,
     )
