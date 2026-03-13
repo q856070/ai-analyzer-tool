@@ -1,0 +1,291 @@
+# Lessons
+## 2026-03-12
+
+No current git diff detected.
+## 2026-03-12
+
+Current working tree changes:
+
+- ?? .ai/
+- ?? .gitignore
+- ?? README.md
+- ?? agents/
+- ?? ai-project.config
+- ?? ai-project.prompt.md
+- ?? memory/
+- ?? prompts/
+- ?? pyproject.toml
+- ?? skills/
+- ?? src/
+- ?? tests/
+## 2026-03-12
+
+Current working tree changes:
+
+- ?? .ai/api_spec.md
+- ?? .ai/architecture.md
+- ?? .ai/coding_rules.md
+- ?? .ai/database.md
+- ?? .ai/examples/src__ai_project____init__.py
+- ?? .ai/examples/src__ai_project____main__.py
+- ?? .ai/examples/src__ai_project__cli.py
+- ?? .ai/examples/src__ai_project__constants.py
+- ?? .ai/examples/src__ai_project__models.py
+- ?? .ai/examples/src__ai_project__scaffold.py
+- ?? .ai/project.md
+- ?? .gitignore
+- ?? README.md
+- ?? agents/AGENTS.md
+- ?? agents/CLAUDE.md
+- ?? agents/CODEX.md
+- ?? agents/COPILOT.md
+- ?? agents/CURSOR.md
+- ?? ai-project.config
+- ?? ai-project.prompt.md
+- ?? memory/architecture_history.md
+- ?? memory/conventions.md
+- ?? memory/decisions.md
+- ?? memory/lessons.md
+- ?? prompts/features/self-bootstrap.md
+- ?? prompts/fix_bug.md
+- ?? prompts/implement_feature.md
+- ?? prompts/refactor.md
+- ?? pyproject.toml
+- ?? skills/build.md
+- ?? skills/debug.md
+- ?? skills/deploy.md
+- ?? skills/migration.md
+- ?? skills/test.md
+- ?? src/ai_project/__init__.py
+- ?? src/ai_project/__main__.py
+- ?? src/ai_project/analyzer/__init__.py
+- ?? src/ai_project/analyzer/architecture_detector.py
+- ?? src/ai_project/analyzer/db_schema_extractor.py
+- ?? src/ai_project/analyzer/examples_selector.py
+- ?? src/ai_project/analyzer/project_analyzer.py
+- ?? src/ai_project/analyzer/rules_extractor.py
+- ?? src/ai_project/analyzer/stack_detector.py
+- ?? src/ai_project/cli.py
+- ?? src/ai_project/commands/__init__.py
+- ?? src/ai_project/commands/analyze.py
+- ?? src/ai_project/commands/decision.py
+- ?? src/ai_project/commands/feature.py
+- ?? src/ai_project/commands/init.py
+- ?? src/ai_project/commands/learn.py
+## 2026-03-13
+
+Current working tree changes:
+
+- ?? .ai/api_spec.md
+- ?? .ai/architecture.md
+- ?? .ai/coding_rules.md
+- ?? .ai/database.md
+- ?? .ai/examples/src__ai_project____init__.py
+- ?? .ai/examples/src__ai_project____main__.py
+- ?? .ai/examples/src__ai_project__cli.py
+- ?? .ai/examples/src__ai_project__constants.py
+- ?? .ai/examples/src__ai_project__models.py
+- ?? .ai/examples/src__ai_project__scaffold.py
+- ?? .ai/project.md
+- ?? .gitignore
+- ?? README.md
+- ?? agents/AGENTS.md
+- ?? agents/CLAUDE.md
+- ?? agents/CODEX.md
+- ?? agents/COPILOT.md
+- ?? agents/CURSOR.md
+- ?? ai-project.config
+- ?? ai-project.prompt.md
+- ?? memory/architecture_history.md
+- ?? memory/conventions.md
+- ?? memory/decisions.md
+- ?? memory/lessons.md
+- ?? prompts/features/self-bootstrap.md
+- ?? prompts/fix_bug.md
+- ?? prompts/implement_feature.md
+- ?? prompts/refactor.md
+- ?? pyproject.toml
+- ?? skills/build.md
+- ?? skills/debug.md
+- ?? skills/deploy.md
+- ?? skills/migration.md
+- ?? skills/test.md
+- ?? src/ai_project/__init__.py
+- ?? src/ai_project/__main__.py
+- ?? src/ai_project/analyzer/__init__.py
+- ?? src/ai_project/analyzer/architecture_detector.py
+- ?? src/ai_project/analyzer/db_schema_extractor.py
+- ?? src/ai_project/analyzer/examples_selector.py
+- ?? src/ai_project/analyzer/project_analyzer.py
+- ?? src/ai_project/analyzer/rules_extractor.py
+- ?? src/ai_project/analyzer/stack_detector.py
+- ?? src/ai_project/cli.py
+- ?? src/ai_project/commands/__init__.py
+- ?? src/ai_project/commands/analyze.py
+- ?? src/ai_project/commands/decision.py
+- ?? src/ai_project/commands/feature.py
+- ?? src/ai_project/commands/init.py
+- ?? src/ai_project/commands/learn.py
+## 2026-03-13
+
+Current working tree changes:
+
+- ?? .ai/api_spec.md
+- ?? .ai/architecture.md
+- ?? .ai/coding_rules.md
+- ?? .ai/database.md
+- ?? .ai/examples/README.md
+- ?? .ai/examples/src__ai_project____init__.py
+- ?? .ai/examples/src__ai_project____main__.py
+- ?? .ai/examples/src__ai_project__cli.py
+- ?? .ai/examples/src__ai_project__constants.py
+- ?? .ai/examples/src__ai_project__models.py
+- ?? .ai/examples/src__ai_project__scaffold.py
+- ?? .ai/project.md
+- ?? .gitignore
+- ?? README.md
+- ?? agents/AGENTS.md
+- ?? agents/CLAUDE.md
+- ?? agents/CODEX.md
+- ?? agents/COPILOT.md
+- ?? agents/CURSOR.md
+- ?? ai-project.config
+- ?? ai-project.prompt.md
+- ?? memory/architecture_history.md
+- ?? memory/conventions.md
+- ?? memory/decisions.md
+- ?? memory/lessons.md
+- ?? prompts/features/self-bootstrap.md
+- ?? prompts/fix_bug.md
+- ?? prompts/implement_feature.md
+- ?? prompts/refactor.md
+- ?? pyproject.toml
+- ?? skills/api.md
+- ?? skills/build.md
+- ?? skills/debug.md
+- ?? skills/deploy.md
+- ?? skills/migration.md
+- ?? skills/test.md
+- ?? src/ai_project/__init__.py
+- ?? src/ai_project/__main__.py
+- ?? src/ai_project/analyzer/__init__.py
+- ?? src/ai_project/analyzer/api_spec_extractor.py
+- ?? src/ai_project/analyzer/architecture_detector.py
+- ?? src/ai_project/analyzer/db_schema_extractor.py
+- ?? src/ai_project/analyzer/examples_selector.py
+- ?? src/ai_project/analyzer/project_analyzer.py
+- ?? src/ai_project/analyzer/rules_extractor.py
+- ?? src/ai_project/analyzer/stack_detector.py
+- ?? src/ai_project/cli.py
+- ?? src/ai_project/commands/__init__.py
+- ?? src/ai_project/commands/analyze.py
+- ?? src/ai_project/commands/decision.py
+## 2026-03-13
+
+Current working tree changes:
+
+- ?? .ai/api_spec.md
+- ?? .ai/architecture.md
+- ?? .ai/coding_rules.md
+- ?? .ai/database.md
+- ?? .ai/examples/README.md
+- ?? .ai/examples/src__ai_project____init__.py
+- ?? .ai/examples/src__ai_project____main__.py
+- ?? .ai/examples/src__ai_project__changelog.py
+- ?? .ai/examples/src__ai_project__cli.py
+- ?? .ai/examples/src__ai_project__constants.py
+- ?? .ai/examples/src__ai_project__models.py
+- ?? .ai/project.md
+- ?? .gitignore
+- ?? README.md
+- ?? agents/AGENTS.md
+- ?? agents/CLAUDE.md
+- ?? agents/CODEX.md
+- ?? agents/COPILOT.md
+- ?? agents/CURSOR.md
+- ?? ai-project.config
+- ?? ai-project.prompt.md
+- ?? docs/CHANGELOG.md
+- ?? memory/architecture_history.md
+- ?? memory/conventions.md
+- ?? memory/decisions.md
+- ?? memory/lessons.md
+- ?? prompts/features/self-bootstrap.md
+- ?? prompts/fix_bug.md
+- ?? prompts/implement_feature.md
+- ?? prompts/refactor.md
+- ?? pyproject.toml
+- ?? skills/api.md
+- ?? skills/build.md
+- ?? skills/debug.md
+- ?? skills/deploy.md
+- ?? skills/migration.md
+- ?? skills/test.md
+- ?? src/ai_project/__init__.py
+- ?? src/ai_project/__main__.py
+- ?? src/ai_project/analyzer/__init__.py
+- ?? src/ai_project/analyzer/api_spec_extractor.py
+- ?? src/ai_project/analyzer/architecture_detector.py
+- ?? src/ai_project/analyzer/db_schema_extractor.py
+- ?? src/ai_project/analyzer/examples_selector.py
+- ?? src/ai_project/analyzer/project_analyzer.py
+- ?? src/ai_project/analyzer/rules_extractor.py
+- ?? src/ai_project/analyzer/stack_detector.py
+- ?? src/ai_project/changelog.py
+- ?? src/ai_project/cli.py
+- ?? src/ai_project/commands/__init__.py
+## 2026-03-13
+
+Current working tree changes:
+
+- ?? .ai/api_spec.md
+- ?? .ai/architecture.md
+- ?? .ai/coding_rules.md
+- ?? .ai/database.md
+- ?? .ai/examples/README.md
+- ?? .ai/examples/src__ai_project____init__.py
+- ?? .ai/examples/src__ai_project____main__.py
+- ?? .ai/examples/src__ai_project__changelog.py
+- ?? .ai/examples/src__ai_project__cli.py
+- ?? .ai/examples/src__ai_project__constants.py
+- ?? .ai/examples/src__ai_project__models.py
+- ?? .ai/project.md
+- ?? .gitignore
+- ?? README.md
+- ?? agents/AGENTS.md
+- ?? agents/CLAUDE.md
+- ?? agents/CODEX.md
+- ?? agents/COPILOT.md
+- ?? agents/CURSOR.md
+- ?? ai-project.config
+- ?? ai-project.prompt.md
+- ?? docs/CHANGELOG.md
+- ?? memory/architecture_history.md
+- ?? memory/conventions.md
+- ?? memory/decisions.md
+- ?? memory/lessons.md
+- ?? prompts/features/self-bootstrap.md
+- ?? prompts/fix_bug.md
+- ?? prompts/implement_feature.md
+- ?? prompts/refactor.md
+- ?? pyproject.toml
+- ?? skills/api.md
+- ?? skills/build.md
+- ?? skills/debug.md
+- ?? skills/deploy.md
+- ?? skills/migration.md
+- ?? skills/test.md
+- ?? src/ai_project/__init__.py
+- ?? src/ai_project/__main__.py
+- ?? src/ai_project/analyzer/__init__.py
+- ?? src/ai_project/analyzer/api_spec_extractor.py
+- ?? src/ai_project/analyzer/architecture_detector.py
+- ?? src/ai_project/analyzer/db_schema_extractor.py
+- ?? src/ai_project/analyzer/examples_selector.py
+- ?? src/ai_project/analyzer/project_analyzer.py
+- ?? src/ai_project/analyzer/rules_extractor.py
+- ?? src/ai_project/analyzer/stack_detector.py
+- ?? src/ai_project/changelog.py
+- ?? src/ai_project/cli.py
+- ?? src/ai_project/commands/__init__.py
+
