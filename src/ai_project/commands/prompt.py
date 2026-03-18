@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ai_project.changelog import record_prompt_log
-from ai_project.constants import AGENTS_DIR, AI_DIR, MEMORY_DIR, SKILLS_DIR
+from ai_project.constants import AGENTS_PATH, AI_DIR, MEMORY_DIR, SKILLS_DIR
 from ai_project.feature_context import iter_prompt_related_paths
 from ai_project.utils import overwrite_text, read_text_safe
 
@@ -13,7 +13,7 @@ def run_prompt(root: Path, feature: str | None, output: str | None) -> Path:
 
     sections: list[tuple[str, Path]] = []
     for relative in [
-        Path(AGENTS_DIR) / "AGENTS.md",
+        Path(AGENTS_PATH),
         Path(AI_DIR) / "project.md",
         Path(AI_DIR) / "architecture.md",
         Path(AI_DIR) / "coding_rules.md",

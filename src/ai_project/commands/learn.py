@@ -19,9 +19,7 @@ def run_learn(root: Path) -> Path:
     outputs = write_analysis_outputs(analysis)
     summary = _git_diff_summary(root)
     lessons_path = root / MEMORY_DIR / "lessons.md"
-    history_path = root / MEMORY_DIR / "architecture_history.md"
     append_markdown_section(lessons_path, today_iso(), summary)
-    append_markdown_section(history_path, today_iso(), _architecture_history_entry(summary))
     record_iteration_log(root, analysis, outputs, summary)
     return lessons_path
 
@@ -63,44 +61,3 @@ def _git_diff_summary(root: Path) -> str:
 
     return "当前工作区变更:\n\n" + "\n".join(f"- {line}" for line in lines[:50])
 
-
-def _architecture_history_entry(summary: str) -> str:
-    """从变更摘要中提取更偏架构层面的文件变化。"""
-
-    if "当前工作区没有检测到代码变更。" in summary:
-        return "没有检测到与架构相关的变更。"
-    if "无法采集" in summary or "无法使用 Git" in summary:
-        return summary
-    interesting = []
-    for line in summary.splitlines():
-        lowered = line.lower()
-        if _is_generated_path(lowered):
-            continue
-        # 只保留更可能反映架构调整的路径和关键词，减少噪声。
-        if any(token in lowered for token in ["src/", "src\\", "service", "controller", "repository", "entity", "schema", "migration", "domain", "application", "infrastructure"]):
-            interesting.append(line.lstrip("- ").strip())
-    if not interesting:
-        return "代码有变更，但未自动识别出明确的架构相关路径。"
-    return "与架构相关的文件变化:\n\n" + "\n".join(f"- {line}" for line in interesting)
-
-
-def _is_generated_path(line: str) -> bool:
-    """判断路径是否属于工具自动生成的文档或元数据。"""
-
-    markers = [
-        ".ai/",
-        ".ai\\",
-        "agents/",
-        "agents\\",
-        "memory/",
-        "memory\\",
-        "skills/",
-        "skills\\",
-        "prompts/",
-        "prompts\\",
-        "ai-project.config",
-        "ai-project.prompt.md",
-        "readme.md",
-        ".gitignore",
-    ]
-    return any(marker in line for marker in markers)

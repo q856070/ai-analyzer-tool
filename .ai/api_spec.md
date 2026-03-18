@@ -2,18 +2,8 @@
 
 ## 接口线索
 
-- 未推断出接口
+- 未推断出接口。
 
 ## 依据
 
-- No HTTP endpoint patterns detected from supported frameworks.
-
-# API Spec
-
-## Endpoint Hints
-
-- No endpoints inferred
-
-## Evidence
-
-- No HTTP endpoint patterns detected from supported frameworks.
+- 未从当前支持的框架模式中识别到 HTTP 接口。

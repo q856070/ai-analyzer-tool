@@ -1,31 +1,15 @@
 # 架构
 
-- 架构风格: Source-oriented structure
+- 架构风格: 按源码目录组织
 
 ## 分层
 
-- Unknown
+- 未知
 
 ## 职责
 
-- Insufficient structure markers found; keep iterating after more analysis.
+- 暂未识别出明确的架构标记，建议补充分析。
 
 ## 识别到的模块路径
 
-- 未识别到明确的架构目录
-
-# Architecture
-
-- Architecture Style: Source-oriented structure
-
-## Layers
-
-- Unknown
-
-## Responsibilities
-
-- Insufficient structure markers found; keep iterating after more analysis.
-
-## Detected Module Paths
-
-- No explicit architecture directories detected
+- 未识别到明确的模块路径。

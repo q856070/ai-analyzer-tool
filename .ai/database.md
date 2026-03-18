@@ -2,26 +2,12 @@
 
 ## 摘要
 
-- No explicit schema definition detected; inspect migrations, ORM models, or schema export files.
+- 未检测到显式 Schema 定义，请继续检查迁移文件、ORM 实体或 Schema 导出文件。
 
 ## 表线索
 
-- 未推断出表名
+- 未推断出表名。
 
 ## 依据
 
-- 未捕获到 Schema 证据
-
-# Database
-
-## Summary
-
-- No explicit schema definition detected; inspect migrations, ORM models, or schema export files.
-
-## Table Hints
-
-- No tables inferred
-
-## Evidence
-
-- No schema evidence captured
+- 未捕获到 Schema 证据。

@@ -1,8 +1,7 @@
 from __future__ import annotations
-
 from pathlib import Path
 
-from ai_project.constants import AGENTS_DIR, AI_DIR, AI_DOCS_DIR, EXAMPLES_DIR, FEATURES_DIR, MEMORY_DIR, PROMPTS_DIR, SKILLS_DIR
+from ai_project.constants import AGENTS_PATH, AI_DIR, AI_DOCS_DIR, CLAUDE_DIR, EXAMPLES_DIR, FEATURES_DIR, MEMORY_DIR
 from ai_project.models import StackInfo
 from ai_project.utils import ensure_directory, write_if_missing
 
@@ -12,13 +11,10 @@ def scaffold_paths(root: Path) -> list[Path]:
 
     return [
         root / AI_DIR,
+        root / CLAUDE_DIR,
         root / EXAMPLES_DIR,
-        root / AGENTS_DIR,
         root / MEMORY_DIR,
-        root / SKILLS_DIR,
-        root / PROMPTS_DIR,
         root / AI_DOCS_DIR,
-        root / FEATURES_DIR,
     ]
 
 
@@ -26,6 +22,7 @@ def initialize_structure(root: Path, stack: StackInfo | None = None) -> list[Pat
     """创建 AI 项目基础目录，并补齐缺失的默认文件。"""
 
     created: list[Path] = []
+    created.extend(_migrate_legacy_agents_dir(root))
     for path in scaffold_paths(root):
         if not path.exists():
             ensure_directory(path)
@@ -39,6 +36,36 @@ def initialize_structure(root: Path, stack: StackInfo | None = None) -> list[Pat
     return created
 
 
+def _migrate_legacy_agents_dir(root: Path) -> list[Path]:
+    """把旧版 `.ai/agents` 目录迁移到 `.ai/AGENTS.md`。"""
+
+    legacy_dir = root / AI_DIR / "agents"
+    legacy_agents = legacy_dir / "AGENTS.md"
+    target = root / AGENTS_PATH
+    migrated: list[Path] = []
+
+    if legacy_agents.exists() and not target.exists():
+        ensure_directory(target.parent)
+        shutil.copyfile(legacy_agents, target)
+        migrated.append(target)
+
+    if legacy_dir.exists():
+        for path in sorted(legacy_dir.rglob("*"), reverse=True):
+            try:
+                if path.is_file():
+                    path.unlink()
+                elif path.is_dir():
+                    path.rmdir()
+            except OSError:
+                continue
+        try:
+            legacy_dir.rmdir()
+        except OSError:
+            pass
+
+    return migrated
+
+
 def default_files(stack: StackInfo) -> dict[str, str]:
     """生成初始化阶段写入的默认文件内容。"""
 
@@ -47,31 +74,10 @@ def default_files(stack: StackInfo) -> dict[str, str]:
     run_command = stack.run_command if stack.run_command != "Unknown" else "<填写运行命令>"
     return {
         "ai-project.config": render_config(stack),
-        str(AI_DIR / "project.md"): _join_lines(
-            [
-                "# 项目概览",
-                "",
-                f"- 语言: {_display_value(stack.language)}",
-                f"- 框架: {_display_value(stack.framework)}",
-                f"- ORM / 数据访问: {_display_value(stack.orm)}",
-                f"- 数据库: {_display_value(stack.database)}",
-                f"- 缓存: {_display_value(stack.cache)}",
-            ]
-        ),
-        str(AI_DIR / "architecture.md"): _join_lines(["# 架构", "", "- 分析完成后补充。"]),
-        str(AI_DIR / "coding_rules.md"): _join_lines(
-            [
-                "# 编码规则",
-                "",
-                "- 遵循项目现有架构。",
-                "- 优先复用已有模式，而不是新造抽象。",
-                "- 行为变更时补充或更新测试。",
-            ]
-        ),
-        str(AI_DIR / "database.md"): _join_lines(["# 数据库", "", "- 从迁移、Schema 文件或 ORM 实体中补充。"]),
-        str(AI_DIR / "api_spec.md"): _join_lines(["# 接口说明", "", "- 在这里记录对外暴露的 API。"]),
-        str(EXAMPLES_DIR / "README.md"): _join_lines(["# 示例代码", "", "- 分析完成后会把具有代表性的源码复制到这里。"]),
-        str(AGENTS_DIR / "AGENTS.md"): _join_lines(
+        "AGENTS.md": render_root_agents_md(),
+        "CLAUDE.md": render_root_agent_entry(),
+        str(CLAUDE_DIR / "CLAUDE.md"): render_root_agent_entry(),
+        str(AGENTS_PATH): _join_lines(
             [
                 "# AGENTS.md",
                 "",
@@ -98,52 +104,31 @@ def default_files(stack: StackInfo) -> dict[str, str]:
                 f"- 运行: `{run_command}`",
             ]
         ),
-        str(AGENTS_DIR / "CLAUDE.md"): "请先阅读 `.ai/agents/AGENTS.md`。\n",
-        str(AGENTS_DIR / "CODEX.md"): "请先阅读 `.ai/agents/AGENTS.md`。\n",
-        str(AGENTS_DIR / "CURSOR.md"): "请先阅读 `.ai/agents/AGENTS.md`。\n",
-        str(AGENTS_DIR / "COPILOT.md"): "请先阅读 `.ai/agents/AGENTS.md`。\n",
-        str(MEMORY_DIR / "decisions.md"): "# 决策记录\n",
-        str(MEMORY_DIR / "conventions.md"): "# 约定\n",
+        str(AI_DIR / "project.md"): _join_lines(
+            [
+                "# 项目概览",
+                "",
+                f"- 语言: {_display_value(stack.language)}",
+                f"- 框架: {_display_value(stack.framework)}",
+                f"- ORM / 数据访问: {_display_value(stack.orm)}",
+                f"- 数据库: {_display_value(stack.database)}",
+                f"- 缓存: {_display_value(stack.cache)}",
+            ]
+        ),
+        str(AI_DIR / "architecture.md"): _join_lines(["# 架构", "", "- 分析完成后补充。"]),
+        str(AI_DIR / "coding_rules.md"): _join_lines(
+            [
+                "# 编码规则",
+                "",
+                "- 遵循项目现有架构。",
+                "- 优先复用已有模式，而不是新造抽象。",
+                "- 行为变更时补充或更新测试。",
+            ]
+        ),
+        str(AI_DIR / "api_spec.md"): _join_lines(["# 接口说明", "", "- 在这里记录对外暴露的 API。"]),
+        str(EXAMPLES_DIR / "README.md"): _join_lines(["# 示例代码", "", "- 分析完成后会把具有代表性的源码复制到这里。"]),
         str(MEMORY_DIR / "lessons.md"): "# 经验记录\n",
-        str(MEMORY_DIR / "architecture_history.md"): "# 架构演进记录\n",
         str(AI_DOCS_DIR / "CHANGELOG.md"): "# 变更日志\n",
-        str(SKILLS_DIR / "build.md"): _join_lines(["# 构建", "", f"1. 运行 `{build_command}`", f"2. 运行 `{test_command}`"]),
-        str(SKILLS_DIR / "test.md"): _join_lines(["# 测试", "", f"1. 运行 `{test_command}`", "2. 检查失败原因。"]),
-        str(SKILLS_DIR / "api.md"): _join_lines(["# 接口", "", "1. 先查看 `.ai/api_spec.md`。", "2. 遵循现有接口命名和风格。"]),
-        str(SKILLS_DIR / "debug.md"): _join_lines(
-            [
-                "# 调试",
-                "",
-                "1. 先复现问题。",
-                "2. 阅读日志和错误输出。",
-                "3. 先添加或更新失败测试。",
-                "4. 再实现修复。",
-                "5. 重新运行构建和测试。",
-            ]
-        ),
-        str(SKILLS_DIR / "migration.md"): _join_lines(
-            [
-                "# 迁移",
-                "",
-                "1. 检查当前 Schema 来源。",
-                "2. 记录兼容性风险。",
-                "3. 执行迁移修改。",
-                "4. 更新 `.ai/database.md`。",
-            ]
-        ),
-        str(SKILLS_DIR / "deploy.md"): _join_lines(
-            [
-                "# 部署",
-                "",
-                "1. 构建项目。",
-                "2. 运行测试。",
-                "3. 校验部署前置条件。",
-                "4. 记录发布说明。",
-            ]
-        ),
-        str(PROMPTS_DIR / "implement_feature.md"): feature_template("<feature-name>"),
-        str(PROMPTS_DIR / "fix_bug.md"): bug_template(),
-        str(PROMPTS_DIR / "refactor.md"): refactor_template(),
     }
 
 
@@ -240,11 +225,55 @@ def render_config(stack: StackInfo) -> str:
         "documentation_format = chinese\n"
         "documentation_languages = zh-CN\n"
         f"ai_workspace_root = {AI_DIR.as_posix()}\n"
-        f"agents_dir = {AGENTS_DIR.as_posix()}\n"
+        f"agents_path = {AGENTS_PATH.as_posix()}\n"
         f"memory_dir = {MEMORY_DIR.as_posix()}\n"
-        f"skills_dir = {SKILLS_DIR.as_posix()}\n"
-        f"prompts_dir = {PROMPTS_DIR.as_posix()}\n"
+        f"features_dir = {FEATURES_DIR.as_posix()}\n"
         f"changelog_path = {(AI_DOCS_DIR / 'CHANGELOG.md').as_posix()}\n"
+    )
+
+
+def render_root_agents_md() -> str:
+    """渲染仓库根目录的 Agent 入口文件，引导工具读取 .ai 脚手架。"""
+
+    return _join_lines(
+        [
+            "# AGENTS.md",
+            "",
+            "开始任何分析、编码、修改前，先阅读以下项目上下文：",
+            "",
+            "1. `.ai/project.md`",
+            "2. `.ai/architecture.md`",
+            "3. `.ai/coding_rules.md`",
+            "4. `.ai/database.md`",
+            "5. `.ai/api_spec.md`",
+            "",
+            "如果以下内容存在，也一并参考：",
+            "",
+            "- `.ai/database.md`",
+            "- `.ai/memory/decisions.md`",
+            "- `.ai/memory/lessons.md`",
+            "- `.ai/prompts/features/`",
+            "- `.ai/docs/CHANGELOG.md`",
+            "- `.ai/examples/`",
+            "",
+            "工作要求：",
+            "",
+            "- 默认使用中文交流和输出。",
+            "- 优先遵循现有架构和代码风格。",
+            "- 优先复用现有实现，不随意引入新抽象。",
+            "- 涉及行为变更时同步更新测试。",
+        ]
+    )
+
+
+def render_root_agent_entry() -> str:
+    """渲染 Claude/Codex 等根目录入口文件。"""
+
+    return _join_lines(
+        [
+            "先阅读 `AGENTS.md`。",
+            "默认使用中文。",
+        ]
     )
 
 

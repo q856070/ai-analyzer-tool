@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 AI_DIR = Path(".ai")
-AGENTS_DIR = AI_DIR / "agents"
+CLAUDE_DIR = Path(".claude")
+AGENTS_PATH = AI_DIR / "AGENTS.md"
 MEMORY_DIR = AI_DIR / "memory"
 SKILLS_DIR = AI_DIR / "skills"
 PROMPTS_DIR = AI_DIR / "prompts"

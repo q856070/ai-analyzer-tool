@@ -2,28 +2,13 @@
 
 ## 命名规则
 
-- No strong naming convention inferred yet.
+- 暂未推断出稳定的命名约定。
 
 ## 推断出的编码规则
 
-- Asynchronous patterns are used in the codebase; prefer async APIs when extending behavior.
-- Wrapped return types appear in the codebase; preserve existing response envelope conventions.
+- 代码库中存在异步模式，扩展功能时优先复用 async 风格。
+- 代码库中存在统一返回包装类型，新增接口时保持现有响应封装约定。
 
 ## 依据
 
-- 未捕获到直接代码证据
-
-# Coding Rules
-
-## Naming Rules
-
-- No strong naming convention inferred yet.
-
-## Inferred Coding Rules
-
-- Asynchronous patterns are used in the codebase; prefer async APIs when extending behavior.
-- Wrapped return types appear in the codebase; preserve existing response envelope conventions.
-
-## Evidence
-
-- No direct code evidence captured
+- 未捕获到直接代码证据。

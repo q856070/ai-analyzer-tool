@@ -10,7 +10,7 @@ def run_decision(root: Path, name: str, reason: str, impact: str) -> Path:
     """向决策记录追加一条结构化决策说明。"""
 
     initialize_structure(root)
-    path = root / "memory" / "decisions.md"
+    path = root / ".ai" / "memory" / "decisions.md"
     append_markdown_section(
         path,
         f"{today_iso()} - {name}",

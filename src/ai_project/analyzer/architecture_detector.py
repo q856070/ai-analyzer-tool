@@ -55,6 +55,7 @@ def detect_architecture(root: Path) -> ArchitectureInfo:
     found_dirs: dict[str, str] = {}
     project_layers: list[str] = []
     project_responsibilities: list[str] = []
+    project_module_paths: list[str] = []
 
     for path in root.rglob("*"):
         if path.is_dir():
@@ -70,17 +71,18 @@ def detect_architecture(root: Path) -> ArchitectureInfo:
             responsibilities.append(f"{layer_name}: {description}")
 
     for project_file in sorted(root.rglob("*.csproj")):
-        project_name = project_file.stem.lower()
-        for hint, (layer_name, description) in PROJECT_ROLE_HINTS.items():
-            if project_name.endswith(f".{hint}") or project_name == hint:
-                if layer_name not in project_layers:
-                    project_layers.append(layer_name)
-                project_responsibilities.append(f"{project_file.stem}: {description}")
-                break
+        inferred_role = _infer_project_role(project_file)
+        if inferred_role is None:
+            continue
+        layer_name, description = inferred_role
+        if layer_name not in project_layers:
+            project_layers.append(layer_name)
+        project_responsibilities.append(f"{project_file.stem}: {description}")
+        project_module_paths.append(str(project_file.relative_to(root)))
 
     if {"控制器", "服务", "仓储"} <= set(found_dirs):
         architecture_name = "分层架构"
-    elif {"api", "仓储项目", "模型项目"} <= {layer.lower() for layer in project_layers}:
+    elif {"API", "仓储项目", "模型项目"} <= set(project_layers):
         architecture_name = "多项目分层架构"
     elif {"领域", "应用", "基础设施"} <= set(found_dirs):
         architecture_name = "整洁架构"
@@ -95,11 +97,7 @@ def detect_architecture(root: Path) -> ArchitectureInfo:
             merged_layers.append(layer)
 
     merged_paths = sorted(found_dirs.values())
-    merged_paths.extend(
-        str(project_file.relative_to(root))
-        for project_file in sorted(root.rglob("*.csproj"))
-        if any(project_file.stem.lower().endswith(f".{hint}") or project_file.stem.lower() == hint for hint in PROJECT_ROLE_HINTS)
-    )
+    merged_paths.extend(project_module_paths)
 
     return ArchitectureInfo(
         architecture_name=architecture_name,
@@ -107,3 +105,18 @@ def detect_architecture(root: Path) -> ArchitectureInfo:
         module_paths=merged_paths,
         responsibilities=(responsibilities + project_responsibilities) or ["暂未识别出明确的架构标记，建议补充分析。"],
     )
+
+
+def _infer_project_role(project_file: Path) -> tuple[str, str] | None:
+    """根据项目命名和宿主文件推断项目职责。"""
+
+    project_name = project_file.stem.lower()
+    for hint, role in PROJECT_ROLE_HINTS.items():
+        if project_name.endswith(f".{hint}") or project_name == hint:
+            return role
+
+    project_dir = project_file.parent
+    if (project_dir / "Controllers").exists() or (project_dir / "Program.cs").exists() or (project_dir / "Startup.cs").exists():
+        return ("API", "负责 Web/API 入口层")
+
+    return None

@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 
 from ai_project.cli import main
+from ai_project.generator.documents import copy_examples
+from ai_project.models import ApiInfo, ArchitectureInfo, DatabaseInfo, ExampleFile, ProjectAnalysis, RulesInfo, StackInfo
 
 
 class CliTests(unittest.TestCase):
@@ -15,6 +17,8 @@ class CliTests(unittest.TestCase):
             (root / "docs").mkdir()
             (root / "docs" / "kanban-requirements.md").write_text("# Kanban Requirements\n\nBoard filters and metrics.\n", encoding="utf-8")
             (root / ".ai").mkdir()
+            (root / ".ai" / "agents").mkdir()
+            (root / ".ai" / "agents" / "legacy.txt").write_text("legacy\n", encoding="utf-8")
             (root / ".ai" / "api_spec.md").write_text("# API Spec\n\n## Endpoint Hints\n\n- POST /api/Kanban/GetProductionBoard\n", encoding="utf-8")
             (root / ".ai" / "architecture.md").write_text(
                 "# Architecture\n\n## Detected Module Paths\n\n- src\\Kanban\\Dashboard\n- src\\Shared\\Filters\n",
@@ -24,17 +28,38 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["--path", str(root), "init"]), 0)
             self.assertTrue((root / ".ai" / "project.md").exists())
             self.assertTrue((root / "ai-project.config").exists())
+            self.assertTrue((root / "AGENTS.md").exists())
+            self.assertTrue((root / "CLAUDE.md").exists())
+            self.assertTrue((root / ".claude" / "CLAUDE.md").exists())
+            self.assertTrue((root / ".ai" / "AGENTS.md").exists())
+            self.assertFalse((root / ".ai" / "agents").exists())
             self.assertTrue((root / ".ai" / "docs" / "CHANGELOG.md").exists())
+            self.assertTrue((root / ".ai" / "memory" / "lessons.md").exists())
+            self.assertFalse((root / ".ai" / "database.md").exists())
+            self.assertFalse((root / ".ai" / "memory" / "decisions.md").exists())
+            self.assertFalse((root / ".ai" / "memory" / "conventions.md").exists())
+            self.assertFalse((root / ".ai" / "memory" / "architecture_history.md").exists())
+            self.assertFalse((root / ".ai" / "skills").exists())
+            self.assertFalse((root / ".ai" / "prompts" / "implement_feature.md").exists())
+            self.assertFalse((root / ".ai" / "prompts" / "fix_bug.md").exists())
+            self.assertFalse((root / ".ai" / "prompts" / "refactor.md").exists())
             config_text = (root / "ai-project.config").read_text(encoding="utf-8")
-            agents_text = (root / ".ai" / "agents" / "AGENTS.md").read_text(encoding="utf-8")
+            root_agents_text = (root / "AGENTS.md").read_text(encoding="utf-8")
+            root_claude_text = (root / "CLAUDE.md").read_text(encoding="utf-8")
+            nested_claude_text = (root / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
+            agents_text = (root / ".ai" / "AGENTS.md").read_text(encoding="utf-8")
             project_text = (root / ".ai" / "project.md").read_text(encoding="utf-8")
             self.assertIn("default_interaction_language = zh-CN", config_text)
             self.assertIn("documentation_format = chinese", config_text)
             self.assertIn("documentation_languages = zh-CN", config_text)
-            self.assertIn("agents_dir = .ai/agents", config_text)
+            self.assertIn("agents_path = .ai/AGENTS.md", config_text)
             self.assertIn("memory_dir = .ai/memory", config_text)
-            self.assertIn("skills_dir = .ai/skills", config_text)
-            self.assertIn("prompts_dir = .ai/prompts", config_text)
+            self.assertIn(".ai/project.md", root_agents_text)
+            self.assertIn(".ai/architecture.md", root_agents_text)
+            self.assertIn(".ai/coding_rules.md", root_agents_text)
+            self.assertIn("默认使用中文交流", root_agents_text)
+            self.assertIn("先阅读 `AGENTS.md`", root_claude_text)
+            self.assertIn("先阅读 `AGENTS.md`", nested_claude_text)
             self.assertIn("默认使用中文进行交流", agents_text)
             self.assertNotIn("Use Chinese by default for interaction", agents_text)
             self.assertIn("# 项目概览", project_text)
@@ -99,11 +124,9 @@ class CliTests(unittest.TestCase):
             self.assertIn("分层架构", architecture_md)
             self.assertIn("users", (root / ".ai" / "database.md").read_text(encoding="utf-8"))
             self.assertIn("GET /users/by-phone", (root / ".ai" / "api_spec.md").read_text(encoding="utf-8"))
-            agents_md = (root / ".ai" / "agents" / "AGENTS.md").read_text(encoding="utf-8")
+            agents_md = (root / ".ai" / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("语言: C#", agents_md)
             self.assertIn("默认使用中文进行交流", agents_md)
-            self.assertIn("SqlSugar", (root / ".ai" / "skills" / "migration.md").read_text(encoding="utf-8"))
-            self.assertIn("控制器、服务、仓储", (root / ".ai" / "skills" / "debug.md").read_text(encoding="utf-8"))
             examples_index = (root / ".ai" / "examples" / "README.md").read_text(encoding="utf-8")
             self.assertIn("Controllers__UserController.cs", examples_index)
             self.assertIn("代表性的接口层实现", examples_index)
@@ -127,6 +150,26 @@ class CliTests(unittest.TestCase):
             self.assertIn("Demo.Model: 负责实体、枚举、DTO 契约及贴近 Schema 的类型", architecture)
             self.assertIn("服务", architecture)
             self.assertIn("实体", architecture)
+
+    def test_detects_multi_project_layered_architecture_with_host_project(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "DemoServer" / "Controllers").mkdir(parents=True)
+            (root / "Demo.Repository" / "Service").mkdir(parents=True)
+            (root / "Demo.Model" / "Entity").mkdir(parents=True)
+            (root / "Demo.Common").mkdir(parents=True)
+            (root / "DemoServer" / "DemoServer.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "Demo.Repository" / "Demo.Repository.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "Demo.Model" / "Demo.Model.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "Demo.Common" / "Demo.Common.csproj").write_text("<Project />", encoding="utf-8")
+            (root / "DemoServer" / "Program.cs").write_text("var app = builder.Build();\n", encoding="utf-8")
+
+            self.assertEqual(main(["--path", str(root), "analyze"]), 0)
+
+            architecture = (root / ".ai" / "architecture.md").read_text(encoding="utf-8")
+            self.assertIn("多项目分层架构", architecture)
+            self.assertIn("DemoServer: 负责 Web/API 入口层", architecture)
+            self.assertIn("DemoServer\\DemoServer.csproj", architecture)
 
     def test_extracts_dotnet_routes_from_inline_attributes(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -174,7 +217,7 @@ class CliTests(unittest.TestCase):
             self.assertIn("框架: Python 命令行", project_md)
             self.assertIn("测试命令: `python -m unittest discover -s tests`", project_md)
             self.assertIn("运行命令: `python -m demo`", project_md)
-            self.assertIn("模块入口", (root / ".ai" / "skills" / "debug.md").read_text(encoding="utf-8"))
+            self.assertFalse((root / ".ai" / "database.md").exists())
 
     def test_learn_updates_lessons_and_history_without_git(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -182,7 +225,7 @@ class CliTests(unittest.TestCase):
 
             self.assertEqual(main(["--path", str(root), "learn"]), 0)
             self.assertIn("无法采集 Git 变更", (root / ".ai" / "memory" / "lessons.md").read_text(encoding="utf-8"))
-            self.assertTrue((root / ".ai" / "memory" / "architecture_history.md").exists())
+            self.assertFalse((root / ".ai" / "memory" / "architecture_history.md").exists())
             self.assertIn("命令: `learn`", (root / ".ai" / "docs" / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_learn_captures_untracked_files_in_git_repo(self) -> None:
@@ -198,9 +241,7 @@ class CliTests(unittest.TestCase):
 
             self.assertEqual(main(["--path", str(root), "learn"]), 0)
             lessons = (root / ".ai" / "memory" / "lessons.md").read_text(encoding="utf-8")
-            history = (root / ".ai" / "memory" / "architecture_history.md").read_text(encoding="utf-8")
             self.assertIn("new_module.py", lessons)
-            self.assertIn("new_module.py", history)
 
     def test_learn_refreshes_analysis_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -218,14 +259,12 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main(["--path", str(root), "learn"]), 0)
 
             project_md = (root / ".ai" / "project.md").read_text(encoding="utf-8")
-            agents_md = (root / ".ai" / "agents" / "AGENTS.md").read_text(encoding="utf-8")
-            history = (root / ".ai" / "memory" / "architecture_history.md").read_text(encoding="utf-8")
+            agents_md = (root / ".ai" / "AGENTS.md").read_text(encoding="utf-8")
             changelog = (root / ".ai" / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
 
             self.assertIn("框架: Python 命令行", project_md)
             self.assertIn("运行命令: `python -m demo`", project_md)
             self.assertIn("语言: Python", agents_md)
-            self.assertNotIn(".ai/project.md", history)
             self.assertIn("刷新输出数量", changelog)
 
     def test_analyze_fastapi_project_generates_api_spec(self) -> None:
@@ -260,6 +299,98 @@ class CliTests(unittest.TestCase):
             self.assertIn("src__main.py", index)
             self.assertIn("来源:", index)
             self.assertIn("说明:", index)
+
+    def test_decision_creates_memory_file_on_demand(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+
+            self.assertEqual(main(["--path", str(root), "init"]), 0)
+            self.assertFalse((root / ".ai" / "memory" / "decisions.md").exists())
+
+            self.assertEqual(main(["--path", str(root), "decision", "api-style", "--reason", "keep consistency"]), 0)
+
+            decision_text = (root / ".ai" / "memory" / "decisions.md").read_text(encoding="utf-8")
+            self.assertIn("api-style", decision_text)
+            self.assertIn("keep consistency", decision_text)
+
+    def test_copy_examples_does_not_unlink_existing_readme(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            examples_root = root / ".ai" / "examples"
+            examples_root.mkdir(parents=True)
+            readme = examples_root / "README.md"
+            stale = examples_root / "stale.py"
+            source = root / "src" / "main.py"
+            source.parent.mkdir(parents=True)
+            source.write_text("print('hello')\n", encoding="utf-8")
+            readme.write_text("old index\n", encoding="utf-8")
+            stale.write_text("stale\n", encoding="utf-8")
+
+            analysis = ProjectAnalysis(
+                root=root,
+                stack=StackInfo(),
+                architecture=ArchitectureInfo(),
+                rules=RulesInfo(),
+                database=DatabaseInfo(),
+                api=ApiInfo(),
+                examples=[ExampleFile(source=source, destination_name="src__main.py", rationale="Representative source file")],
+            )
+
+            original_unlink = Path.unlink
+
+            def guarded_unlink(path: Path, *args: object, **kwargs: object) -> None:
+                if path.name == "README.md":
+                    raise PermissionError("README.md is in use")
+                original_unlink(path, *args, **kwargs)
+
+            try:
+                Path.unlink = guarded_unlink  # type: ignore[method-assign]
+                outputs = copy_examples(analysis)
+            finally:
+                Path.unlink = original_unlink  # type: ignore[method-assign]
+
+            self.assertFalse(stale.exists())
+            self.assertTrue(readme.exists())
+            self.assertTrue((examples_root / "src__main.py").exists())
+            self.assertIn(readme, outputs)
+
+    def test_copy_examples_ignores_permission_error_when_removing_stale_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            examples_root = root / ".ai" / "examples"
+            examples_root.mkdir(parents=True)
+            stale = examples_root / "stale.py"
+            source = root / "src" / "main.py"
+            source.parent.mkdir(parents=True)
+            source.write_text("print('hello')\n", encoding="utf-8")
+            stale.write_text("stale\n", encoding="utf-8")
+
+            analysis = ProjectAnalysis(
+                root=root,
+                stack=StackInfo(),
+                architecture=ArchitectureInfo(),
+                rules=RulesInfo(),
+                database=DatabaseInfo(),
+                api=ApiInfo(),
+                examples=[ExampleFile(source=source, destination_name="src__main.py", rationale="Representative source file")],
+            )
+
+            original_unlink = Path.unlink
+
+            def guarded_unlink(path: Path, *args: object, **kwargs: object) -> None:
+                if path.name == "stale.py":
+                    raise PermissionError("stale example is in use")
+                original_unlink(path, *args, **kwargs)
+
+            try:
+                Path.unlink = guarded_unlink  # type: ignore[method-assign]
+                outputs = copy_examples(analysis)
+            finally:
+                Path.unlink = original_unlink  # type: ignore[method-assign]
+
+            self.assertTrue(stale.exists())
+            self.assertTrue((examples_root / "src__main.py").exists())
+            self.assertIn(examples_root / "README.md", outputs)
 
 
 if __name__ == "__main__":
